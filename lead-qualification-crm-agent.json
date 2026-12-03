@@ -1,0 +1,486 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-qualification",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "e66b6ea9-8eff-40b1-8287-8d6271e6cf39",
+      "name": "Receive Lead Webhook",
+      "webhookId": "869f4a7b-5a68-49ef-90ff-690647c32f99"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analyze this incoming B2B lead:\nName: {{ $json.body.name }}\nEmail: {{ $json.body.email }}\nCompany: {{ $json.body.company }}\nRole: {{ $json.body.role }}\nTeam Size: {{ $json.body.team_size }}\nBudget: {{ $json.body.budget }}\nMessage: {{ $json.body.message }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are an expert B2B Sales Operations AI Agent. Your job is to evaluate incoming leads and return a structured JSON qualification.\n\nScoring criteria (0 to 100):\n- Decision-maker role (Founder, CEO, VP, Director, Manager): +30 points\n- Clear budget >= $2,000 or enterprise urgency: +35 points\n- Team size >= 10 employees: +20 points\n- Specific, actionable business pain point in the message: +15 points\n\nClassification rules:\n- \"Hot\": score >= 70\n- \"Warm\": score between 40 and 69\n- \"Cold\": score < 40\n\nOutput a concise executive summary (max 2 sentences) and a personalized, non-salesy opening pitch (max 2 sentences) for the sales rep."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "421bdb1a-f2b8-49f6-87b8-3275ebc4c3d9",
+      "name": "Lead Qualification Agent",
+      "retryOnFail": true,
+      "maxTries": 5
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        224,
+        240
+      ],
+      "id": "f96fc44e-82d9-48c4-90d3-2cc309d40974",
+      "name": "GPT-4o-mini Scoring Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "pkEdMRNKk6bHx5n1",
+          "name": "n8n-portfolio-key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"lead_score\": 85,\n  \"status\": \"Hot\",\n  \"ai_summary\": \"Decision-maker at a growing company looking to automate manual workflows with a confirmed budget.\",\n  \"suggested_pitch\": \"Hi Sarah, I saw you're looking to streamline your team's reporting workflows. I Would love to share a quick 10-minute walkthrough of how we can automate this for Acme Corp.\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        368,
+        240
+      ],
+      "id": "02615c0a-cacf-41d6-a297-ab98009a5ca5",
+      "name": "Parse Lead JSON Schema"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1rnPg_8giVgLWu776S38Byto3Fs-2WO26rvq283S2LyQ",
+          "mode": "list",
+          "cachedResultName": "CRM_Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1rnPg_8giVgLWu776S38Byto3Fs-2WO26rvq283S2LyQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Página1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1rnPg_8giVgLWu776S38Byto3Fs-2WO26rvq283S2LyQ/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $now.toISO() }}",
+            "Name": "={{ $('Receive Lead Webhook').item.json.body.name }}",
+            "Email": "={{ $('Receive Lead Webhook').item.json.body.email }}",
+            "Company": "={{ $('Receive Lead Webhook').item.json.body.company }}",
+            "Role": "={{ $('Receive Lead Webhook').item.json.body.role }}",
+            "Team_Size": "={{ $('Receive Lead Webhook').item.json.body.team_size }}",
+            "Budget": "={{ $('Receive Lead Webhook').item.json.body.budget }}",
+            "Lead_Score": "={{ $json.output.lead_score }}",
+            "Status": "={{ $json.output.status }}",
+            "AI_Summary": "={{ $json.output.ai_summary }}",
+            "Suggested_Pitch": "={{ $json.output.suggested_pitch }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Role",
+              "displayName": "Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Team_Size",
+              "displayName": "Team_Size",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Budget",
+              "displayName": "Budget",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Lead_Score",
+              "displayName": "Lead_Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "AI_Summary",
+              "displayName": "AI_Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Suggested_Pitch",
+              "displayName": "Suggested_Pitch",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        592,
+        0
+      ],
+      "id": "f063d006-f463-4ae8-a5f7-727271be341c",
+      "name": "Log Lead to CRM Sheet",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CEfiAbcm6e0zPcPC",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "47eecbee-f907-4c0f-af08-b7eab3b42d0a",
+              "leftValue": "={{ $('Lead Qualification Agent').item.json.output.lead_score }}",
+              "rightValue": "=70",
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        816,
+        0
+      ],
+      "id": "771914c8-624f-46a1-9935-e7a76d608336",
+      "name": "Is Hot Lead? (Score >= 70)"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0CNVRTTP1C",
+          "mode": "list",
+          "cachedResultName": "sales-lead"
+        },
+        "text": "=🔥 *NEW HOT LEAD QUALIFIED!* (Score: {{ $('Lead Qualification Agent').item.json.output.lead_score }}/100)  *Contact:* {{ $('Receive Lead Webhook').item.json.body.name }} ({{ $('Receive Lead Webhook').item.json.body.role }}) *Company:* {{ $('Receive Lead Webhook').item.json.body.company }} | *Team:* {{ $('Receive Lead Webhook').item.json.body.team_size }} *Email:* {{ $('Receive Lead Webhook').item.json.body.email }} | *Budget:* {{ $('Receive Lead Webhook').item.json.body.budget }}  *AI Summary:* {{ $('Lead Qualification Agent').item.json.output.ai_summary }}  *Suggested Opening Pitch:* _{{ $('Lead Qualification Agent').item.json.output.suggested_pitch }}_",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        1088,
+        -16
+      ],
+      "id": "892c6542-d957-4429-8aac-a0e96301585f",
+      "name": "Alert Sales Team",
+      "webhookId": "998e753a-6c15-48f5-aa57-fd07014ec968",
+      "credentials": {
+        "slackApi": {
+          "id": "oSdjfmjNsoh5kAZH",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Receive Lead Webhook').item.json.body.email }}",
+        "subject": "=Next steps for {{ $('Receive Lead Webhook').item.json.body.company }}",
+        "emailType": "text",
+        "message": "={{ $('Lead Qualification Agent').item.json.output.suggested_pitch.replace(/,\\s*([a-zA-Z])/, (_, c) => \",\\n\\n\" + c.toUpperCase()) + \"\\n\\nSince your team is looking to move forward quickly, feel free to grab a 15-minute slot directly on my calendar here:\\nhttps://calendly.com/your-link\\n\\nBest regards,\\nEmerson\" }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1312,
+        -16
+      ],
+      "id": "49970b96-386c-48fc-a094-7f41eec8c0c8",
+      "name": "Send Fast-Track Pitch Email",
+      "webhookId": "7d791438-ab02-498b-8fa3-c74d3d454299",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Efw2NsdNEUZ5VTRZ",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Receive Lead Webhook').item.json.body.email }}",
+        "subject": "=Quick resource for {{ $('Receive Lead Webhook').item.json.body.company }}",
+        "emailType": "text",
+        "message": "={{ \"Hi \" + $('Receive Lead Webhook').item.json.body.name + \",\\n\\nThanks for reaching out. While our core enterprise automation suite might be a bit broader than what \" + $('Receive Lead Webhook').item.json.body.company + \" needs right now, I wanted to share our latest guide on streamlining workflows to help you get started.\\n\\nBest regards,\\nEmerson\" }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1104,
+        208
+      ],
+      "id": "c2a15c1b-b2c3-4be0-9bee-497c5ad769f8",
+      "name": "Send Nurturing Guide Email",
+      "webhookId": "63af859b-eb85-4711-a5b5-4ea735fffd96",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Efw2NsdNEUZ5VTRZ",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "Lead Ingestion\n\nReceives incoming prospect data via POST Webhook (name, email, company, role, team size, budget, pain point).)",
+        "width": 336,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -112,
+        -192
+      ],
+      "typeVersion": 1,
+      "id": "e37aa7de-1772-46b3-b8c8-8235b776742e",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "AI Qualification & CRM Logging\n\nGPT-4o-mini evaluates fit, assigns a 0–100 score using a strict JSON schema, and logs every lead to Google Sheets.",
+        "width": 352,
+        "color": "#11E820"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        336,
+        -192
+      ],
+      "typeVersion": 1,
+      "id": "a2e2c4ab-30ba-49c9-8c9a-1cd3c034f5a7",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Conditional Routing & Outreach\n• Score >= 70 (Hot): Alerts sales on Slack + sends tailored Calendly pitch.\n• Score < 70 (Cold): Sends educational workflow guide without bothering sales.",
+        "width": 560,
+        "color": "#A8C601"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        848,
+        -192
+      ],
+      "typeVersion": 1,
+      "id": "d777cced-ba15-40d1-adf9-77a55cb3e8b6",
+      "name": "Sticky Note2"
+    }
+  ],
+  "connections": {
+    "Receive Lead Webhook": {
+      "main": [
+        [
+          {
+            "node": "Lead Qualification Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead Qualification Agent": {
+      "main": [
+        [
+          {
+            "node": "Log Lead to CRM Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GPT-4o-mini Scoring Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Lead Qualification Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Lead JSON Schema": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Lead Qualification Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Lead to CRM Sheet": {
+      "main": [
+        [
+          {
+            "node": "Is Hot Lead? (Score >= 70)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Hot Lead? (Score >= 70)": {
+      "main": [
+        [
+          {
+            "node": "Alert Sales Team",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Nurturing Guide Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alert Sales Team": {
+      "main": [
+        [
+          {
+            "node": "Send Fast-Track Pitch Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e064b5b2c1a36572af654dc2985ce80a4f09be95aaf48a65ed281adc86379cf3"
+  }
+}

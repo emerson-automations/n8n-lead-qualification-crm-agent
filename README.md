@@ -15,10 +15,10 @@ An automated B2B lead qualification workflow built with **n8n** and **OpenAI (`G
 ## Execution Screenshots
 
 **1. Instant Slack Alert (`Hot Lead`)**
-![Slack Hot Lead Alert](2-slack-hot-lead-alert.png)
+![Slack Hot Lead Alert](2-%20slack-hot-lead-alert.png)
 
 **2. Fast-Track Pitch Email (`Score >= 70`)**
-![Gmail Fast-Track Pitch](3-gmail-fast-track-pitch.png)
+![Gmail Fast-Track Pitch](3-%20gmail-fast-track-pitch.png)
 
 **3. Nurturing Guide Email (`Score < 70`)**
 ![Gmail Nurturing Guide](4-gmail-nurturing-guide.png)

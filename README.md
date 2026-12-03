@@ -2,7 +2,7 @@
 
 An automated B2B lead qualification workflow built with **n8n** and **OpenAI (`GPT-4o-mini`)**. It captures incoming webhook inquiries, scores buying intent using a structured JSON schema, logs leads in Google Sheets, and routes follow-ups based on priority.
 
-![Workflow Architecture](assets/01-n8n-workflow-architecture.png)
+![Workflow Architecture](1-%20Lead%20Qualification%20&%20CRM%20Notification%20Agent.png)
 
 ## How It Works
 
@@ -15,16 +15,16 @@ An automated B2B lead qualification workflow built with **n8n** and **OpenAI (`G
 ## Execution Screenshots
 
 **1. Instant Slack Alert (`Hot Lead`)**
-![Slack Hot Lead Alert](assets/02-slack-hot-lead-alert.png)
+![Slack Hot Lead Alert](2-slack-hot-lead-alert.png)
 
 **2. Fast-Track Pitch Email (`Score >= 70`)**
-![Gmail Fast-Track Pitch](assets/03-gmail-fast-track-pitch.png)
+![Gmail Fast-Track Pitch](3-gmail-fast-track-pitch.png)
 
 **3. Nurturing Guide Email (`Score < 70`)**
-![Gmail Nurturing Guide](assets/04-gmail-nurturing-guide.png)
+![Gmail Nurturing Guide](4-gmail-nurturing-guide.png)
 
 **4. Centralized CRM Log (`Google Sheets`)**
-![Google Sheets CRM Log](assets/05-google-sheets-crm-log.png)
+![Google Sheets CRM Log](05-google-sheets-crm-log.png)
 
 ## Tech Stack
 
